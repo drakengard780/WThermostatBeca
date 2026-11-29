@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termostato</title>
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--tx:#1b1d22;--mut:#6b7280;--ln:#e5e7eb;--acc:#f97316;--ok:#10b981;--err:#ef4444;--chip:#f1f2f5}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--tx:#eef0f3;--mut:#8b93a1;--ln:#2a2f38;--chip:#232731}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
+.w{max-width:520px;margin:auto;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px}
+h1{font-size:20px;font-weight:650}
+.sub{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}
+.dial{position:relative;width:240px;max-width:100%;aspect-ratio:1;margin:6px auto 0}
+.dial svg{width:100%;height:100%;transform:rotate(135deg);touch-action:none;cursor:pointer;position:relative;z-index:1}
+.dial .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+#knob{filter:drop-shadow(0 1px 1.5px #0005)}
+.big{font-size:56px;font-weight:300;letter-spacing:-2px}
+.big small{font-size:22px}
+.lbl{color:var(--mut);font-size:13px}
+.tgt{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:4px}
+.tgt b{display:block;font-size:26px;font-weight:600;min-width:92px;text-align:center}
+.rb{width:52px;height:52px;border-radius:50%;border:1px solid var(--ln);background:var(--chip);color:var(--tx);font-size:26px;cursor:pointer}
+.rb:active{transform:scale(.94)}
+.state{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chip{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut)}
+.chip.on{background:#f973162e;color:var(--acc)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.seg button.a{background:var(--card);color:var(--tx);box-shadow:0 1px 3px #0002}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.row:first-child{border:0}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--ln);position:relative;cursor:pointer;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px}
+h2{font-size:16px;font-weight:650;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;border:1px solid var(--ln);background:none;color:var(--mut);padding:8px;border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.a{border-color:var(--acc);color:var(--acc);font-weight:600}
+.tlw{position:relative}
+.tl{display:flex;height:34px;border-radius:9px;overflow:hidden;margin-bottom:4px}
+.tl div{height:100%}
+.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx);border-radius:2px;display:none}
+.ax{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:14px}
+.p{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
+.p i{width:12px;height:12px;border-radius:4px;display:block}
+.p input{font:inherit;color:var(--tx);background:var(--chip);border:0;border-radius:8px;padding:6px 8px;width:110px}
+.p input.bad{outline:2px solid var(--err)}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:30px;height:30px;border-radius:8px;border:0;background:var(--chip);color:var(--tx);font-size:17px;cursor:pointer}
+.st span{min-width:52px;text-align:center;font-weight:600}
+.bt{display:flex;gap:8px;margin-top:14px}
+.bt button{flex:1;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:650;cursor:pointer}
+.save{background:var(--acc);color:#fff}
+.ghost{background:var(--chip);color:var(--tx)}
+.bt button:disabled{opacity:.4;cursor:default}
+.lnk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lnk a{display:block;text-align:center;padding:10px;border-radius:10px;background:var(--chip);color:var(--tx);text-decoration:none;font-size:14px}
+.ft{text-align:center;color:var(--mut);font-size:12px;padding-bottom:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+#toast.v{opacity:1}
+.dis{opacity:.55}
+</style>
+</head>
+<body>
+<div class="w">
+ <header><div><h1 id="nm">Termostato</h1><div class="sub"><span class="dot" id="cd"></span><span id="cs">Connessione…</span></div></div><div class="sub" id="clk"></div></header>
+
+ <section class="card" id="ap" style="display:none"><h2>Configurazione iniziale</h2><p class="sub" style="margin-bottom:12px">Il termostato non è ancora collegato alla tua rete Wi‑Fi.</p><div class="bt" style="margin:0"><button class="save" onclick="location.href='/wifi'">Configura Wi‑Fi</button></div></section>
+
+ <section class="card" id="main">
+  <div class="dial">
+   <svg viewBox="0 0 100 100" id="dial"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--ln)" stroke-width="7" stroke-dasharray="207 277" stroke-linecap="round"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="7" stroke-dasharray="0 277" stroke-linecap="round"/><circle id="curm" r="2" fill="var(--tx)" cx="-9" cy="-9"/><circle id="knob" r="5.5" fill="#fff" stroke="var(--acc)" stroke-width="2" cx="-9" cy="-9"/></svg>
+   <div class="c"><span class="lbl">Temperatura attuale</span><span class="big" id="cur">--<small>°</small></span><span class="lbl" id="fl"></span></div>
+  </div>
+  <div class="tgt"><button class="rb" id="dn" aria-label="Diminuisci">−</button><div><div class="lbl" style="text-align:center">Obiettivo</div><b id="tgt">--</b></div><button class="rb" id="up" aria-label="Aumenta">+</button></div>
+  <div class="state"><span class="chip" id="act">—</span><span class="chip" id="src">—</span></div>
+ </section>
+
+ <section class="card">
+  <div class="seg" id="mode"><button data-m="auto">Automatico</button><button data-m="heat">Manuale</button></div>
+  <div style="margin-top:8px">
+   <div class="row"><span>Acceso</span><button class="sw" id="deviceOn" aria-label="Acceso"></button></div>
+   <div class="row"><span>Eco</span><button class="sw" id="ecoMode" aria-label="Eco"></button></div>
+   <div class="row"><span>Blocco tasti</span><button class="sw" id="locked" aria-label="Blocco tasti"></button></div>
+   <div class="row"><span>Torna in automatico al cambio fascia</span><button class="sw" id="switchBackToAuto" aria-label="Torna in automatico"></button></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Programma settimanale <span class="sub" id="nx"></span></h2>
+  <div class="tabs" id="days"><button class="a" data-d="w">Lun–Ven</button><button data-d="a">Sabato</button><button data-d="u">Domenica</button></div>
+  <div class="tlw"><div class="tl" id="tl"></div><div class="now" id="nowm"></div></div>
+  <div class="ax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+  <div id="pl"></div>
+  <div class="bt"><button class="ghost" id="cp">Copia su tutti</button><button class="save" id="sv" disabled>Salva programma</button></div>
+ </section>
+
+ <section class="card"><h2>Impostazioni</h2>
+  <div class="lnk"><a href="/wifi">Rete e MQTT</a><a href="/clock">Orologio</a><a href="/thermostat">Termostato</a><a href="/logging_weblog">Log live</a><a href="/firmware">Aggiorna firmware</a><a href="/info">Info</a><a href="/config">Menu classico</a><a href="/reset" onclick="return confirm('Riavviare il termostato?')">Riavvia</a></div>
+ </section>
+ <div class="ft" id="ft"></div>
+</div>
+<div id="toast"></div>
+<script>
+var B="/things/thermostat",S={},SC=null,day="w",dirty=false,busy=0,fails=0,tm=null;
+var DN={w:"Lun–Ven",a:"Sabato",u:"Domenica"};
+function $(i){return document.getElementById(i)}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("v");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("v")},2200)}
+function col(t){return"hsl("+Math.max(0,Math.min(220,220-(t-14)*28))+" 85% 55%)"}
+function f1(v){return(typeof v=="number"?v:parseFloat(v)).toFixed(1)}
+function m2(x){var a=x.split(":");return a[0]*60+ +a[1]}
+function okT(x){return /^([01]\d|2[0-3]):[0-5]\d$/.test(x)}
+function conn(ok){fails=ok?0:fails+1;$("cd").className="dot "+(ok?"ok":(fails>1?"err":""));$("cs").textContent=ok?"Connesso":(fails>1?"Non raggiungibile":"Riprovo…")}
+function get(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function put(k,v){var b={};b[k]=v;busy++;return fetch(B+"/properties/"+k,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){for(var x in j)S[x]=j[x];conn(true)}).catch(function(){toast("Comando non riuscito");conn(false)}).then(function(){busy--;setTimeout(poll,600)})}
+function poll(){if(busy||document.hidden)return;get(B+"/properties").then(function(j){S=j;conn(true);draw()}).catch(function(){conn(false)})}
+function loadSch(){get(B+"/schedules").then(function(j){SC={};["w","a","u"].forEach(function(d){SC[d]=[];for(var i=1;i<=6;i++)SC[d].push([j[d+i+"h"],+j[d+i+"t"]])});dirty=false;drawSch()}).catch(function(){$("pl").innerHTML='<div class="sub">Programma non disponibile</div>'})}
+function draw(){
+ if(S.idx){$("nm").textContent=S.idx;document.title=S.idx}
+ $("ft").textContent="WThermostat "+(S.firmware||"")+(S.ip?" · "+S.ip:"");
+ $("ap").style.display=(S.ip=="192.168.4.1"||location.hostname=="192.168.4.1")?"block":"none";
+ if(S.temperature!=null){$("cur").innerHTML=f1(S.temperature)+"<small>°</small>";place($("curm"),S.temperature)}
+ $("fl").textContent=S.floorTemperature!=null?"Pavimento "+f1(S.floorTemperature)+"°":"";
+ if(S.targetTemperature!=null&&!drag)showTgt(S.targetTemperature);
+ var on=S.deviceOn!==false,h=S.action=="heating";
+ $("act").textContent=!on?"Spento":(h?"Riscaldamento":"In attesa");$("act").className="chip"+(h?" on":"");
+ var au=S.mode=="auto";
+ $("src").textContent=!on?"—":(au?"Da programma":(S.switchBackToAuto?"Manuale · fino al cambio fascia":"Manuale · resta fino a modifica"));
+ [].forEach.call(document.querySelectorAll("#mode button"),function(b){b.classList.toggle("a",on&&b.dataset.m==S.mode)});
+ ["deviceOn","ecoMode","locked","switchBackToAuto"].forEach(function(k){$(k).classList.toggle("on",!!S[k])});
+ $("main").classList.toggle("dis",!on);
+ nowMark();
+}
+function today(){var d=new Date().getDay();return d==6?"a":(d==0?"u":"w")}
+function nowMark(){var n=new Date(),m=n.getHours()*60+n.getMinutes(),e=$("nowm");$("clk").textContent=n.toTimeString().slice(0,5);
+ if(day==today()){e.style.display="block";e.style.left="calc("+(m/14.4)+"% - 1px)"}else e.style.display="none";
+ if(!SC)return;var P=SC[today()],nx=null;for(var i=0;i<6;i++)if(m2(P[i][0])>m){nx=P[i];break}
+ $("nx").textContent=S.mode=="auto"&&nx?"Prossimo: "+nx[0]+" → "+f1(nx[1])+"°":""}
+function drawSch(){
+ if(!SC)return;var P=SC[day],seg=[[0,P[5][1]]],tl="",i;
+ for(i=0;i<6;i++)seg.push([okT(P[i][0])?m2(P[i][0]):0,P[i][1]]);seg.push([1440,0]);
+ for(i=0;i<seg.length-1;i++){var w=Math.max(0,seg[i+1][0]-seg[i][0]);tl+='<div title="'+f1(seg[i][1])+'°" style="width:'+(w/14.4)+'%;background:'+col(seg[i][1])+'"></div>'}
+ $("tl").innerHTML=tl;
+ $("pl").innerHTML=P.map(function(p,i){var bad=!okT(p[0])||(i>0&&okT(P[i-1][0])&&m2(p[0])<=m2(P[i-1][0]));return'<div class="p"><i style="background:'+col(p[1])+'"></i><input type="time" class="'+(bad?"bad":"")+'" value="'+p[0]+'" data-i="'+i+'"><div class="st"><button data-i="'+i+'" data-d="-1">−</button><span>'+f1(p[1])+'°</span><button data-i="'+i+'" data-d="1">+</button></div></div>'}).join("");
+ $("sv").disabled=!dirty||!valid();nowMark()}
+function valid(){for(var d in SC){var P=SC[d];for(var i=0;i<6;i++){if(!okT(P[i][0]))return false;if(i&&m2(P[i][0])<=m2(P[i-1][0]))return false}}return true}
+$("pl").addEventListener("change",function(e){var i=e.target.dataset.i;if(e.target.tagName=="INPUT"){SC[day][i][0]=e.target.value;dirty=true;drawSch()}});
+$("pl").addEventListener("click",function(e){var t=e.target;if(t.dataset.d){var p=SC[day][t.dataset.i];p[1]=Math.max(5,Math.min(35,p[1]+t.dataset.d*.5));dirty=true;drawSch()}});
+$("days").onclick=function(e){if(e.target.dataset.d){day=e.target.dataset.d;[].forEach.call(document.querySelectorAll("#days button"),function(b){b.classList.toggle("a",b==e.target)});drawSch()}};
+$("cp").onclick=function(){if(!SC)return;if(!confirm("Copiare il programma di "+DN[day]+" su tutti i giorni?"))return;var src=JSON.stringify(SC[day]);["w","a","u"].forEach(function(d){SC[d]=JSON.parse(src)});dirty=true;drawSch();toast("Copiato: ricordati di salvare")};
+$("sv").onclick=function(){if(!valid())return toast("Controlla gli orari: devono essere crescenti");var q=[];["w","a","u"].forEach(function(d){SC[d].forEach(function(p,i){q.push(d+(i+1)+"h="+encodeURIComponent(p[0]));q.push(d+(i+1)+"t="+f1(p[1]))})});
+ $("sv").disabled=true;fetch("/save_thermostat_schedules?"+q.join("&"),{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;toast("Programma salvato");setTimeout(loadSch,1500)}).catch(function(){toast("Salvataggio non riuscito");$("sv").disabled=false})};
+// dial: 270deg arc, 5..35 C, step 0.5. SVG is rotated 135deg, so local angle 0 = arc start.
+var TMIN=5,TMAX=35,drag=false;
+function frac(t){return Math.max(0,Math.min(1,(t-TMIN)/(TMAX-TMIN)))}
+function place(el,t){var a=frac(t)*1.5*Math.PI;el.setAttribute("cx",(50+44*Math.cos(a)).toFixed(2));el.setAttribute("cy",(50+44*Math.sin(a)).toFixed(2))}
+function showTgt(t){$("tgt").textContent=f1(t)+"°";$("arc").setAttribute("stroke-dasharray",(frac(t)*207.3).toFixed(1)+" 277");place($("knob"),t)}
+function setTgt(v){v=Math.max(TMIN,Math.min(TMAX,Math.round(v*2)/2));S.targetTemperature=v;showTgt(v);clearTimeout(tm);tm=setTimeout(function(){put("targetTemperature",v)},drag?100000:700)}
+function step(d){if(S.targetTemperature==null)return;setTgt(S.targetTemperature+d)}
+function angT(e){var r=$("dial").getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ var a=(Math.atan2(y,x)*180/Math.PI-135+720)%360;if(a>270)a=a>315?0:270;return TMIN+a/270*(TMAX-TMIN)}
+$("dial").addEventListener("pointerdown",function(e){if(S.targetTemperature==null)return;var r=this.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.sqrt(x*x+y*y)<r.width*0.3)return;drag=true;try{this.setPointerCapture(e.pointerId)}catch(x){}setTgt(angT(e));e.preventDefault()});
+$("dial").addEventListener("pointermove",function(e){if(drag)setTgt(angT(e))});
+function endDrag(){if(!drag)return;drag=false;clearTimeout(tm);put("targetTemperature",S.targetTemperature)}
+$("dial").addEventListener("pointerup",endDrag);$("dial").addEventListener("pointercancel",endDrag);
+$("up").onclick=function(){step(.5)};$("dn").onclick=function(){step(-.5)};
+$("mode").onclick=function(e){var m=e.target.dataset.m;if(m&&m!=S.mode){if(S.deviceOn===false)put("deviceOn",true);S.mode=m;draw();put("mode",m)}};
+["deviceOn","ecoMode","locked","switchBackToAuto"].forEach(function(k){$(k).onclick=function(){S[k]=!S[k];draw();put(k,S[k])}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){poll();}});
+poll();loadSch();setInterval(poll,5000);setInterval(nowMark,30000);
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 #include "../lib/WAdapter/WAdapter/WDevice.h"
 #include "../lib/WAdapter/WAdapter/WPage.h"
 #include "WClock.h"
+#include "WUiPage.h"
 
 const static char HTTP_CONFIG_SCHTAB_HEAD[]         PROGMEM = R"=====(
 	<h2>Schedules</h2>
@@ -947,6 +948,23 @@ public:
 			 sendSchedules(request);
 		});
     }
+
+	// Registered before the catch-all root handler (see initStatic), so these win.
+	void webserverInitHook(AsyncWebServer *webServer) override {
+		// JSON schedules for the web UI: GET /things/thermostat/schedules
+		bindWebServerCalls(webServer);
+		// New web UI on "/" (also in AP mode; classic menu stays on /config).
+		webServer->on("/", HTTP_GET, [this](AsyncWebServerRequest *request){
+			if (ESP.getMaxFreeBlockSize() < (5 * 1024)) {
+				request->redirect(F("/config"));
+				return;
+			}
+			AsyncWebServerResponse *response = request->beginResponse_P(200, F("text/html"), ui_index_html_gz, ui_index_html_gz_len);
+			response->addHeader(F("Content-Encoding"), F("gzip"));
+			response->addHeader(F("Cache-Control"), F("no-cache"));
+			request->send(response);
+		});
+	}
 
     void handleUnknownMqttCallback(String stat_topic, String partialTopic, String payload, unsigned int length) {
 		network->log()->notice(F("handleUnknownMqttCallback %s|%s|%s" ), stat_topic.c_str(), partialTopic.c_str(), payload.c_str());

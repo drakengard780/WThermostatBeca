@@ -1,3 +1,67 @@
+# WThermostat – web UI fork
+
+A fork of [fashberg/WThermostatBeca](https://github.com/fashberg/WThermostatBeca)
+(itself a fork of [klausahrenberg/WThermostatBeca](https://github.com/klausahrenberg/WThermostatBeca))
+that adds a **modern web interface** for Beca / Moes / BHT thermostats with the ESP8266 Wi-Fi module.
+The thermostat logic, MQTT and Home Assistant integration are the ones of the original project.
+
+🇮🇹 [Leggimi in italiano](README.it.md)
+
+<img src="docs/images/ui-home.png" alt="New web interface" width="360">
+
+## What's new
+
+* **New home page** at `http://<thermostat-ip>/`: drag the dial to set the temperature, Auto/Manual,
+  Power, Eco, Key lock, and a **weekly schedule editor** with a colored timeline.
+* **Classic pages restyled** and linked together (every page goes back to the new interface).
+* **English and Italian** firmware images.
+* Fix for devices flashed on an **erased chip** (garbage `ÿÿÿ` settings, no setup access point).
+* New JSON endpoint `GET /things/thermostat/schedules`.
+
+Full list: [Changes.md](Changes.md).
+
+## Download
+
+Get `wthermostat-<version>-en.bin` (English) or `wthermostat-<version>-it.bin` (Italian)
+from the [Releases](../../releases) page. Each file has a `.sha256` checksum next to it.
+
+## Update
+
+Already running WThermostat? Update from the web page in about one minute, no need to open the thermostat:
+**[docs/UPDATE.md](docs/UPDATE.md)** (🇮🇹 [docs/AGGIORNAMENTO.md](docs/AGGIORNAMENTO.md)).
+
+Still on the original Tuya firmware? First follow the original [Flashing.md](Flashing.md), then update.
+
+## What was tested
+
+* Italian image: OTA update from 1.22.dev on a BHT-002-GBLW (floor heating). Schedules, network,
+  MQTT and thermostat settings were kept; communication with the thermostat MCU works.
+* Both images: built and checked (image header, size, language strings); web interface tested
+  in a browser against a simulated thermostat and on a Wemos D1 mini (ESP8266, without MCU).
+* The English image has not yet been run on a real thermostat. Reports are welcome.
+
+## Build it yourself
+
+```sh
+pip install platformio
+git clone --recursive <this repository>
+python tools/build_release.py . <version>      # -> build_output/release/wthermostat-<version>-{en,it}.bin
+```
+
+Web UI development without hardware: `python tools/mock_thermostat.py 8099 en` and open `http://localhost:8099`.
+The UI source is `ui/index.html`; `tools/make_ui_header.py` compresses it into `WThermostat/WUiPage.h`.
+
+## Credits and license
+
+All the thermostat, network and MQTT code is the work of
+[Klaus Ahrenberg](https://github.com/klausahrenberg) and [fashberg](https://github.com/fashberg).
+This fork only adds the web interface, the translation and a small fix.
+The original repositories do not state a license; permission has been requested from the author.
+Until then, please treat this fork as a proposal and refer to the original projects.
+
+---
+
+# Original README (fashberg fork)
 # WThermostat - FAS-Fork
 
 [![GitHub version](https://img.shields.io/github/release/fashberg/WThermostatBeca.svg)](https://github.com/fashberg/WThermostatBeca/releases/latest)

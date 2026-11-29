@@ -1,5 +1,36 @@
 # Changelog
 
+## Version 1.23-ui3 (web UI fork)
+
+Based on 1.23-fas. Thermostat logic, MQTT topics and Home Assistant autodiscovery are unchanged.
+
+### New
+
+* New web interface on `/` (single page, ~6 KB gzipped, served from flash):
+  * round dial: drag the knob to set the target temperature (0.5° steps), `−`/`+` buttons, current temperature marker
+  * Auto / Manual mode, Power, Eco, Key lock and "back to auto at next schedule period" switches
+  * weekly schedule editor (Mon–Fri / Saturday / Sunday) with a colored 24 h timeline, time pickers,
+    "copy to all", validation of increasing times, and the next scheduled change
+  * live status (connected / unreachable), auto refresh every 5 s, dark and light theme, works on phones
+  * "First setup" card with a "Set up Wi-Fi" button while the device is in access point mode
+* New JSON endpoint `GET /things/thermostat/schedules` (the handler existed but was never registered)
+* Captive portal (phone popup in AP mode) opens the new interface
+* Classic pages restyled to match the new interface; "Back to Home" returns to the new interface;
+  "← New interface" button on the classic menu (`/config`); "Back to Home" also on the firmware page
+* Italian translation of all pages (separate firmware image `-it`)
+
+### Fixes
+
+* Settings read from erased flash (all `0xFF`) were taken as valid text (`ÿÿÿ…`): after the first
+  reboot on a blank chip the device tried to join a Wi-Fi named `ÿÿÿ…` and never opened its setup
+  access point. Erased strings are now read as empty.
+
+### Build
+
+* `tools/build_release.py` builds both images (`-en`, `-it`) with pinned `espressif8266@4.2.1`
+  (no git needed for the platform); `tools/translate_it.py` is the Italian language pack
+* `tools/mock_thermostat.py`: fake thermostat API to develop the web UI on a PC
+
 ## Version 1.23-fas
 
 * Support for static IP-Addresses - thanks to @N-b-dy
